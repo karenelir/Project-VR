@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="118.921"><Box name="Customer Check-In" id="2" localization="8" tooltip="Loads the PC check-in page, speaks the dialogue, and listens for tablet results." x="496" y="13"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[
+class MyClass(GeneratedClass):
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+        self.isRunning = False
+        self.tabletService = None
+        self.tts = None
+        self.animatedSpeech = None
+        self.eventConnection = None
+
+    def onLoad(self):
+        pass
+
+    def onUnload(self):
+        self._disconnectTabletEvent()
+        self.isRunning = False
+
+    def _disconnectTabletEvent(self):
+        if self.eventConnection is not None and self.tabletService is not None:
+            try:
+                self.tabletService.onJSEvent.disconnect(self.eventConnection)
+            except Exception as e:
+                self.logger.warning("Could not disconnect tablet event: %s" % e)
+            self.eventConnection = None
+
+    def _finish(self, success):
+        if not self.isRunning:
+            return
+        self.isRunning = False
+        self._disconnectTabletEvent()
+        if success:
+            self.onSuccess()
+        else:
+            self.onFailure()
+
+    def _say(self, text, gesture=None):
+        try:
+            if self.animatedSpeech is not None:
+                if gesture:
+                    sentence = "^start(%s) %s ^wait(%s)" % (gesture, text, gesture)
+                    self.animatedSpeech.say(sentence, {"speakingMovementMode": "disabled"})
+                else:
+                    self.animatedSpeech.say(text, {"speakingMovementMode": "contextual"})
+            elif self.tts is not None:
+                self.tts.say(text)
+        except Exception as e:
+            self.logger.warning("Animated speech failed: %s" % e)
+            if self.tts is not None:
+                self.tts.say(text)
+
+    def onInput_onStart(self):
+        if self.isRunning:
+            return
+        self.isRunning = True
+
+        try:
+            self.tabletService = self.session().service("ALTabletService")
+            self.tts = self.session().service("ALTextToSpeech")
+            try:
+                self.animatedSpeech = self.session().service("ALAnimatedSpeech")
+            except Exception as e:
+                self.logger.warning("ALAnimatedSpeech unavailable, using plain speech: %s" % e)
+            self.eventConnection = self.tabletService.onJSEvent.connect(self.onTabletEvent)
+
+            self._say("Pls Sign in", "animations/Stand/Gestures/Hey_1")
+
+            # Replace this address with the PC's LAN IP address.
+            url = "http://10.10.42.225:5000/join"
+            if not self.tabletService.loadUrl(url):
+                self.tts.say("Sorry, I couldn't open the check-in page. Please ask a staff member for help.")
+                self._finish(False)
+                return
+            self.tabletService.showWebview()
+
+        except Exception as e:
+            self.logger.error("Could not start customer check-in: %s" % e)
+            if self.tts is not None:
+                self.tts.say("Sorry, check-in is unavailable. Please ask a staff member for help.")
+            self._finish(False)
+
+    def onTabletEvent(self, event):
+        if not self.isRunning:
+            return
+
+        event = str(event)
+        if event == "player_new":
+            self._say("I couldn't find an account for that email. Please enter your phone number, first name, and last name, then choose male or female. Tip: use the name you want us to call you.", "animations/Stand/Gestures/Explain_1")
+        elif event.startswith("player_returned|"):
+            name = event.split("|", 1)[1]
+            self._say("Welcome back, %s! You're checked in. Next player, tap Check in another player and enter your own email." % name, "animations/Stand/Gestures/Hey_1")
+        elif event.startswith("player_registered|"):
+            name = event.split("|", 1)[1]
+            self._say("Thanks, %s! You're registered and checked in. Next player, tap Check in another player. Tip: enter your own email so I can find your account next time." % name, "animations/Stand/Emotions/Positive/Happy_4")
+        elif event == "next_player":
+            self._say("Ready for the next player. Choose a session and enter your email to get started.", "animations/Stand/Gestures/YouKnowWhat_1")
+        elif event == "checkin_finished":
+            try:
+                self._say("Great! Check-in is complete. Let's choose a game.", "animations/Stand/Gestures/Enthusiastic_4")
+            except Exception as e:
+                self.logger.error("Could not speak check-in completion: %s" % e)
+            self._finish(True)
+
+    def onInput_onStop(self):
+        self._disconnectTabletEvent()
+        self.isRunning = False
+        self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Link inputowner="0" indexofinput="4" outputowner="2" indexofoutput="3" /><Link inputowner="0" indexofinput="4" outputowner="2" indexofoutput="4" /><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
