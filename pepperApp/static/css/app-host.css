@@ -1,0 +1,207 @@
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 22px 26px 30px 26px;
+  background: #181b28;
+  color: #ffffff;
+  font-family: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.kicker {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #7fecff;
+  padding-bottom: 5px;
+  border-bottom: 2px solid rgba(127, 236, 255, 0.55);
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.head>div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.head p {
+  margin: 6px 0 0 0;
+  font-size: 18px;
+  color: #d6daf0;
+}
+
+.logo {
+  width: 137px;
+  height: 80px;
+  margin-left: 20px;
+  flex: 0 0 auto;
+}
+
+.main {
+  display: flex;
+  align-items: flex-start;
+}
+
+.card {
+  background: #242838;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+
+.card h2 {
+  margin: 0 0 6px 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.card>p {
+  margin: 0 0 14px 0;
+  font-size: 16px;
+  color: #d6daf0;
+}
+
+.join-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.join-frame {
+  width: 100%;
+  height: 800px;
+  border: 0;
+  border-radius: 14px;
+  display: block;
+}
+
+.qr-card {
+  flex: 0 0 300px;
+  margin-left: 18px;
+  text-align: center;
+}
+
+.qr {
+  width: 230px;
+  height: 230px;
+  display: block;
+  margin: 14px auto;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.url {
+  word-break: break-all;
+  font-size: 13px;
+  color: #9fb8e8;
+}
+
+.sessions-card {
+  margin-top: 18px;
+}
+
+.session {
+  padding: 14px 16px;
+  margin: 10px 0;
+  background: #1c1f2e;
+  border-radius: 14px;
+  border-left: 5px solid #39e2c6;
+}
+
+.session.full {
+  border-left-color: #ff6b6b;
+}
+
+.session .name {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.session .meta {
+  font-size: 15px;
+  color: #aeb4cf;
+  margin-left: 8px;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 10px 0 8px 0;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(135deg, #39e2c6, #1f9ad6);
+}
+
+.session.full .bar span {
+  background: #ff6b6b;
+}
+
+.session .count {
+  font-size: 15px;
+  color: #d6daf0;
+}
+
+.session .players {
+  font-size: 15px;
+  color: #d6daf0;
+  margin-top: 4px;
+}
+
+.empty {
+  font-size: 17px;
+  color: #d6daf0;
+}
+
+.finish {
+  -webkit-appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 40px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #06151a;
+  background: linear-gradient(135deg, #39e2c6, #1f9ad6);
+}
+
+#status {
+  font-size: 17px;
+  color: #7fecff;
+  min-height: 22px;
+}
+
+@media (max-width: 900px) {
+  .main {
+    display: block;
+  }
+
+  .qr-card {
+    margin: 18px 0 0 0;
+  }
+}

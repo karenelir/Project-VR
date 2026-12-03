@@ -1,0 +1,6 @@
+checkin_id,timestamp,email,phone,first_name,last_name,gender,session_id,session_name,game,start_time,account_status
+8ca0c9f9344a4d1f8938e4801f6bcfe5,2026-11-17T13:37:00+02:00,jimmy@gmail.com,8464,Jimmy,Barhouche,Female,S1,Session 1,,,New
+f3dce68fe6394758bafcf18f187dc94e,2026-11-17T13:37:33+02:00,hello@hotmail.com,854,Hello,Hsh,Male,S1,Session 1,,,New
+00d96d52ad9e4e43bbf9c3f729e3568c,2026-11-17T13:38:17+02:00,jimmy@gmail.com,8464,Jimmy,Barhouche,Female,S2,Session 2,,,Returning
+add13ac9f5cd4409824c493dc31e749c,2026-11-24T13:19:21+02:00,tinaehachem@gmail.com,+96179193214,Tina,Hachem,Female,S1,Session 1,,,New
+ac715651eede40bbabfb8f06d8a23e39,2026-11-24T13:19:27+02:00,myriamnehme1@gmail.cim,79160001,Myriam,Nehme,Female,S1,Session 1,,,New

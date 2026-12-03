@@ -1,0 +1,4 @@
+session_id,session_name,game,start_time,capacity,active
+S1,Session 1,,,8,1
+S2,Session 2,,,8,1
+S3,Session 3,,,8,1

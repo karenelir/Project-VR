@@ -1,0 +1,124 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "threaded": true,
+    "debug": false,
+    "public_url_env": "PEPPER_PUBLIC_URL"
+  },
+  "storage": {
+    "data_directory_env": "PEPPER_DATA_DIR",
+    "default_data_directory": "data",
+    "scores_csv_env": "PEPPER_SCORES_CSV",
+    "customers_csv": "customers.csv",
+    "checkins_csv": "checkins.csv",
+    "sessions_csv": "sessions.csv",
+    "scores_csv": "scores.csv"
+  },
+  "csv_fields": {
+    "customers": [
+      "email",
+      "phone",
+      "first_name",
+      "last_name",
+      "gender"
+    ],
+    "sessions": [
+      "session_id",
+      "session_name",
+      "game",
+      "start_time",
+      "capacity",
+      "active"
+    ],
+    "scores": [
+      "session_id",
+      "player_name",
+      "email",
+      "score",
+      "game",
+      "outcome",
+      "team"
+    ],
+    "checkins": [
+      "checkin_id",
+      "timestamp",
+      "email",
+      "phone",
+      "first_name",
+      "last_name",
+      "gender",
+      "session_id",
+      "session_name",
+      "game",
+      "start_time",
+      "account_status"
+    ]
+  },
+  "default_sessions": [
+    {
+      "session_id": "S1",
+      "session_name": "Session 1",
+      "game": "",
+      "start_time": "",
+      "capacity": "8",
+      "active": "1"
+    },
+    {
+      "session_id": "S2",
+      "session_name": "Session 2",
+      "game": "",
+      "start_time": "",
+      "capacity": "8",
+      "active": "1"
+    },
+    {
+      "session_id": "S3",
+      "session_name": "Session 3",
+      "game": "",
+      "start_time": "",
+      "capacity": "8",
+      "active": "1"
+    }
+  ],
+  "frontend": {
+    "dashboard_refresh_ms": 3000,
+    "session_refresh_ms": 10000,
+    "keyboard_scroll_delay_ms": 50,
+    "max_length": {
+      "email": 80,
+      "name": 40,
+      "phone": 20
+    }
+  },
+  "pepper_speech": {
+    "player_new": {
+      "text": "Welcome! I do not see an account for this email yet. Let us register you.",
+      "movement": "enabled"
+    },
+    "player_returned": {
+      "text": "Welcome back, {first_name}! You are checked in. Have fun!",
+      "movement": "enabled"
+    },
+    "player_registered": {
+      "text": "Welcome, {first_name}! Your registration is complete. Have fun!",
+      "movement": "enabled"
+    },
+    "next_player": {
+      "text": "The next player can sign in now. Choose a session and enter your email.",
+      "movement": "enabled"
+    },
+    "checkin_finished": {
+      "text": "Check-in is finished. Thank you, and enjoy your game!",
+      "movement": "enabled"
+    },
+    "registration_prompts": [
+      "Please enter your first name.",
+      "Now enter your last name.",
+      "Please enter your phone number.",
+      "Choose your gender to finish registration."
+    ],
+    "error_full_session": "This session is full. Please choose another session.",
+    "error_invalid_email": "Please enter a valid email address."
+  }
+}

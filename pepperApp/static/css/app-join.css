@@ -1,0 +1,905 @@
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #181b28;
+  color: #ffffff;
+  font-family: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.page {
+  height: 100%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.main {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  padding: 16px 22px;
+}
+
+.panel {
+  background: #242838;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+}
+
+.form-panel {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 20px 34px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.head>div {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The step pills sit on the same line as the kicker, to leave the height for the form. */
+.head-top {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.kicker {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #7fecff;
+  padding-bottom: 6px;
+  border-bottom: 3px solid rgba(127, 236, 255, 0.55);
+  margin-right: 22px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: 8px 0 0 0;
+  font-size: 28px;
+  color: #d6daf0;
+}
+
+/* Width and height both set (logo is 642x376): the tablet's old Chrome stretches a flex-item image
+       to its full natural width when only the height is given. */
+.logo {
+  width: 218px;
+  height: 128px;
+  margin-left: 24px;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+}
+
+.steps {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.step {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 24px;
+  margin-right: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #9aa0bd;
+}
+
+.step.on {
+  background: rgba(127, 236, 255, 0.18);
+  color: #7fecff;
+}
+
+.field-label {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  color: #d6daf0;
+  margin: 16px 0 10px 0;
+}
+
+.hidden-select {
+  display: none;
+}
+
+.chips {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin: 0 -6px;
+}
+
+.chip {
+  -webkit-appearance: none;
+  cursor: pointer;
+  font: inherit;
+  color: #ffffff;
+  text-align: left;
+  margin: 6px;
+  padding: 13px 26px;
+  min-width: 300px;
+  border-radius: 18px;
+  background: #1c1f2e;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.chip:active {
+  -webkit-transform: scale(0.97);
+  transform: scale(0.97);
+}
+
+.chip .c-name {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.chip .c-sub {
+  display: block;
+  font-size: 22px;
+  color: #aeb4cf;
+  margin-top: 4px;
+}
+
+.chip .c-count {
+  display: block;
+  font-size: 21px;
+  color: #7fecff;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.chip.selected {
+  border-color: #39e2c6;
+  background: #17323a;
+  box-shadow: 0 0 0 3px rgba(57, 226, 198, 0.25);
+}
+
+.chip.full {
+  opacity: 0.45;
+}
+
+.chip.full .c-count {
+  color: #ff6b6b;
+}
+
+.gender .chip {
+  min-width: 200px;
+  text-align: center;
+}
+
+.text-field {
+  display: block;
+  width: 100%;
+  height: 78px;
+  padding: 0 22px;
+  font: inherit;
+  font-size: 34px;
+  font-weight: 600;
+  color: #ffffff;
+  border-radius: 16px;
+  border: 2px solid rgba(127, 236, 255, 0.35);
+  background: #141725;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.text-field::-webkit-input-placeholder {
+  color: #6f7594;
+  font-weight: 400;
+}
+
+.text-field.active {
+  border-color: #39e2c6;
+  box-shadow: 0 0 0 4px rgba(57, 226, 198, 0.25);
+}
+
+.grid2 {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin: 0 -12px;
+}
+
+.grid2 .cell {
+  width: 50%;
+  padding: 0 12px;
+}
+
+button {
+  -webkit-appearance: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.primary-button {
+  display: block;
+  width: 100%;
+  padding: 22px 30px;
+  border: 0;
+  border-radius: 50px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #06151a;
+  background: linear-gradient(135deg, #39e2c6, #1f9ad6);
+}
+
+.ghost-button {
+  display: block;
+  width: 100%;
+  padding: 20px 28px;
+  border-radius: 50px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+#registration,
+#done-panel {
+  display: none;
+}
+
+#registration h2 {
+  margin: 18px 0 0 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+#done-panel {
+  text-align: center;
+  padding: 24px 0 6px 0;
+}
+
+.done-icon {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 18px auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #39e2c6, #1f9ad6);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.done-icon svg {
+  width: 74px;
+  height: 74px;
+  stroke: #06151a;
+}
+
+#done-title {
+  margin: 0 0 12px 0;
+  font-size: 52px;
+  font-weight: 800;
+}
+
+#done-text {
+  margin: 0;
+  font-size: 30px;
+  color: #d6daf0;
+}
+
+/* Bottom bar: the optional phone QR code on the left, then messages and the current step's buttons. */
+.actionbar {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin: 0 22px 16px 22px;
+  padding: 12px 22px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.actions {
+  -webkit-flex: 1 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#message {
+  min-height: 32px;
+  margin: 0 0 8px 0;
+  font-size: 26px;
+  color: #7fecff;
+}
+
+#message.error {
+  color: #ff6b6b;
+}
+
+.action-row {
+  display: -webkit-flex;
+  display: flex;
+  margin: 0 -8px;
+}
+
+.action-row button {
+  -webkit-flex: 1 1 0;
+  flex: 1 1 0;
+  margin: 0 8px;
+  white-space: nowrap;
+}
+
+.action-row #back-button {
+  -webkit-flex: 0 0 24%;
+  flex: 0 0 24%;
+}
+
+#back-button,
+#register-button,
+#next-player,
+#finish-checkin {
+  display: none;
+}
+
+.qr-panel {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin-right: 24px;
+  padding-right: 24px;
+  border-right: 2px solid rgba(255, 255, 255, 0.12);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.qr {
+  width: 124px;
+  height: 124px;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 7px;
+}
+
+.qr-text {
+  width: 230px;
+  margin-left: 16px;
+}
+
+.qr-panel h2 {
+  margin: 0 0 6px 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.qr-panel p {
+  margin: 0;
+  font-size: 19px;
+  color: #d6daf0;
+  line-height: 1.3;
+}
+
+.qr-url {
+  margin-top: 6px !important;
+  font-size: 13px !important;
+  color: #9fb8e8 !important;
+  word-break: break-all;
+}
+
+/* On-screen keyboard (tablet only). While it's open, the page tightens up so the field stays visible. */
+.keyboard {
+  display: none;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  background: #10121c;
+  border-top: 2px solid rgba(127, 236, 255, 0.35);
+  padding: 10px 14px 12px 14px;
+}
+
+body.kb-open .keyboard {
+  display: block;
+}
+
+body.kb-open .actionbar,
+body.kb-open .subtitle,
+body.kb-open .steps,
+body.kb-open .logo {
+  display: none;
+}
+
+body.kb-open .head-top {
+  margin-bottom: 4px;
+}
+
+body.kb-open .main {
+  padding: 10px 14px;
+}
+
+body.kb-open .form-panel {
+  padding: 12px 22px;
+}
+
+body.kb-open h1 {
+  font-size: 36px;
+}
+
+body.kb-open .kicker {
+  margin-bottom: 4px;
+}
+
+body.kb-open .field-label {
+  margin: 10px 0 8px 0;
+}
+
+body.kb-open .text-field {
+  height: 66px;
+  font-size: 28px;
+}
+
+body.kb-open #registration h2 {
+  margin-top: 8px;
+  font-size: 30px;
+}
+
+.kb-preview {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  height: 58px;
+  padding: 0 18px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #1c1f2e;
+}
+
+.kb-label {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin-right: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #7fecff;
+}
+
+.kb-text {
+  font-size: 30px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.kb-placeholder {
+  color: #6f7594;
+  font-weight: 400;
+}
+
+.kb-caret {
+  display: inline-block;
+  width: 3px;
+  height: 34px;
+  margin-left: 2px;
+  background: #39e2c6;
+  -webkit-animation: blink 1s steps(1) infinite;
+  animation: blink 1s steps(1) infinite;
+}
+
+@-webkit-keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.kb-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.kb-row:last-child {
+  margin-bottom: 0;
+}
+
+.key {
+  -webkit-flex: 1 1 0;
+  flex: 1 1 0;
+  max-width: 100px;
+  height: 56px;
+  margin: 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #2c3146;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.key:active {
+  background: #39e2c6;
+  color: #06151a;
+}
+
+.key.wide {
+  max-width: none;
+  -webkit-flex: 2 1 0;
+  flex: 2 1 0;
+  font-size: 22px;
+}
+
+.key.space {
+  max-width: none;
+  -webkit-flex: 5 1 0;
+  flex: 5 1 0;
+  font-size: 21px;
+  color: #aeb4cf;
+}
+
+.key.fn {
+  background: #22324a;
+  color: #9fd8ff;
+}
+
+.key.go {
+  background: linear-gradient(135deg, #39e2c6, #1f9ad6);
+  color: #06151a;
+  font-size: 23px;
+}
+
+.numpad .key {
+  max-width: 150px;
+  height: 54px;
+}
+
+/* Short screens (e.g. if the tablet ignores the 1280 viewport): smaller keys so the field stays visible. */
+@media (max-height: 680px) {
+  .keyboard {
+    padding: 6px 10px 8px 10px;
+  }
+
+  .kb-preview {
+    height: 40px;
+    margin-bottom: 6px;
+  }
+
+  .kb-row {
+    margin-bottom: 5px;
+  }
+
+  .key {
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .numpad .key {
+    height: 42px;
+  }
+}
+
+/* Safety net if the tablet ignores the 1280px viewport and lays the page out smaller (~950x600):
+       a somewhat smaller header, chips and bottom bar so the form and the buttons still fit. */
+@media (max-width: 1100px) {
+  .qr {
+    width: 104px;
+    height: 104px;
+  }
+
+  .qr-text {
+    width: 160px;
+    margin-left: 12px;
+  }
+
+  .qr-panel {
+    margin-right: 16px;
+    padding-right: 16px;
+  }
+
+  .qr-panel h2 {
+    font-size: 21px;
+  }
+
+  .qr-panel p {
+    font-size: 16px;
+  }
+
+  .action-row button {
+    padding: 18px 14px;
+    font-size: 22px;
+  }
+
+  .chip {
+    min-width: 230px;
+    padding: 10px 18px;
+  }
+
+  .chip .c-name {
+    font-size: 25px;
+  }
+
+  .chip .c-sub {
+    font-size: 19px;
+  }
+
+  .chip .c-count {
+    font-size: 18px;
+  }
+}
+
+@media (max-height: 680px) {
+  h1 {
+    font-size: 46px;
+  }
+
+  .subtitle {
+    font-size: 22px;
+  }
+
+  .logo {
+    width: 150px;
+    height: 88px;
+  }
+
+  .head-top {
+    margin-bottom: 8px;
+  }
+
+  .field-label {
+    font-size: 22px;
+    margin: 10px 0 8px 0;
+  }
+
+  .text-field {
+    height: 64px;
+    font-size: 28px;
+  }
+
+  .form-panel {
+    padding: 14px 24px;
+  }
+
+  .actionbar {
+    padding: 8px 16px;
+    margin-bottom: 10px;
+  }
+
+  #message {
+    min-height: 26px;
+    font-size: 21px;
+    margin-bottom: 6px;
+  }
+
+  #done-title {
+    font-size: 40px;
+  }
+
+  .done-icon {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* Inside the front-desk dashboard the dashboard already shows the QR, so don't repeat it. */
+body.embedded .qr-panel {
+  display: none;
+}
+
+/* Phones: one column, native keyboard, no QR (they just scanned it), phone-sized text and buttons. */
+body.phone-mode {
+  overflow: auto;
+  height: auto;
+}
+
+body.phone-mode .page {
+  height: auto;
+}
+
+body.phone-mode .main {
+  display: block;
+  padding: 10px;
+}
+
+body.phone-mode .qr-panel {
+  display: none;
+}
+
+body.phone-mode .form-panel {
+  padding: 16px;
+  overflow: visible;
+}
+
+body.phone-mode .logo {
+  width: 75px;
+  height: 44px;
+  margin-left: 12px;
+}
+
+body.phone-mode .kicker {
+  font-size: 13px;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+body.phone-mode h1 {
+  font-size: 30px;
+}
+
+body.phone-mode .subtitle {
+  font-size: 17px;
+}
+
+body.phone-mode .field-label {
+  font-size: 17px;
+  margin: 14px 0 8px 0;
+}
+
+body.phone-mode .chip {
+  padding: 12px 18px;
+}
+
+body.phone-mode .chip .c-name {
+  font-size: 19px;
+}
+
+body.phone-mode .chip .c-sub {
+  font-size: 15px;
+}
+
+body.phone-mode .chip .c-count {
+  font-size: 14px;
+}
+
+body.phone-mode .text-field {
+  height: 54px;
+  font-size: 20px;
+  padding: 0 14px;
+}
+
+body.phone-mode #registration h2 {
+  font-size: 24px;
+}
+
+body.phone-mode .done-icon {
+  width: 92px;
+  height: 92px;
+}
+
+body.phone-mode .done-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+body.phone-mode #done-title {
+  font-size: 30px;
+}
+
+body.phone-mode #done-text {
+  font-size: 19px;
+}
+
+body.phone-mode .actionbar {
+  margin: 0 10px 14px 10px;
+  padding: 12px;
+}
+
+body.phone-mode #message {
+  min-height: 0;
+  font-size: 17px;
+}
+
+body.phone-mode .action-row {
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+body.phone-mode .action-row button {
+  -webkit-flex: 1 1 100%;
+  flex: 1 1 100%;
+  margin-bottom: 10px;
+  padding: 15px 20px;
+  font-size: 18px;
+}
+
+body.phone-mode .grid2 .cell {
+  width: 100%;
+}
+
+body.phone-mode .chip {
+  min-width: 0;
+  width: 100%;
+}
+
+body.phone-mode .gender .chip {
+  width: auto;
+  -webkit-flex: 1 1 0;
+  flex: 1 1 0;
+}
+
+body.phone-mode .head-top {
+  display: block;
+}
+
+body.phone-mode .steps {
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+body.phone-mode .step {
+  font-size: 12px;
+  padding: 6px 10px;
+  margin: 0 6px 6px 0;
+  white-space: nowrap;
+}
+
+.qr-panel {
+  margin-right: 10px;
+  padding-right: 10px;
+}
+
+.qr-text {
+  width: 140px;
+  margin-left: 8px;
+}
