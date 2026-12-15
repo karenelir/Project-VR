@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="118.921"><Box name="Customer Check-In" id="2" localization="8" tooltip="Loads the PC check-in page, speaks the dialogue, and listens for tablet results." x="443" y="55"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[
+import json
+import traceback
+import time
+
+try:
+    from urllib2 import urlopen
+except ImportError:
+    from urllib.request import urlopen
+
+try:
+    text_type = unicode
+except NameError:
+    text_type = str
+
+
+class MyClass(GeneratedClass):
+
+    SERVER_URL = "http://10.10.42.225:5000"
+
+    SIMULATION_MODE = False
+    TEST_TABLET_EVENTS = False
+
+    REQUIRED_SPEECH = (
+        "startup",
+        "player_new",
+        "player_returned",
+        "player_registered",
+        "next_player",
+        "checkin_finished",
+        "error_page",
+        "error_unavailable"
+    )
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+
+        self.isRunning = False
+        self.tabletService = None
+        self.tts = None
+        self.animatedSpeech = None
+        self.eventSignal = None
+        self.eventConnection = None
+        self.speechConfig = {}
+
+    def onLoad(self):
+        self.logger.warning("UC03 UPDATED VERSION LOADED")
+
+    def onUnload(self):
+        self.logger.warning("UC03 unloaded")
+        self.isRunning = False
+        self._disconnectTabletEvent()
+
+    def _disconnectTabletEvent(self):
+        if self.eventConnection is not None:
+            try:
+                if self.eventSignal is not None:
+                    self.eventSignal.disconnect(
+                        self.eventConnection
+                    )
+
+                self.logger.info("Tablet event disconnected")
+
+            except Exception as e:
+                self.logger.warning(
+                    "Could not disconnect tablet event: %s" % e
+                )
+
+        self.eventConnection = None
+        self.eventSignal = None
+
+    def _finish(self, success):
+        if not self.isRunning:
+            return
+
+        self.isRunning = False
+        self._disconnectTabletEvent()
+
+        if success:
+            self.logger.info("Check-in completed")
+            self.onSuccess()
+        else:
+            self.logger.warning("Check-in failed")
+            self.onFailure()
+
+    def _loadSpeechConfig(self):
+        url = self.SERVER_URL.rstrip("/") + "/api/config"
+
+        self.logger.info("Loading configuration from: " + url)
+
+        response = urlopen(url, timeout=5)
+
+        try:
+            settings = json.loads(
+                response.read().decode("utf-8")
+            )["pepper_speech"]
+        finally:
+            response.close()
+
+        for key in self.REQUIRED_SPEECH:
+            entry = settings[key]
+
+            if not isinstance(entry["text"], text_type) or not entry["text"].strip():
+                raise ValueError(
+                    "Missing speech text: %s" % key
+                )
+
+            gesture = entry.get("gesture")
+
+            if gesture is not None and (
+                not isinstance(gesture, text_type)
+                or not gesture.startswith("animations/")
+            ):
+                raise ValueError(
+                    "Invalid gesture: %s" % key
+                )
+
+            if entry.get("movement", "disabled") not in (
+                "disabled", "contextual", "random"
+            ):
+                raise ValueError(
+                    "Invalid movement mode: %s" % key
+                )
+
+        self.speechConfig = settings
+
+        self.logger.info("Speech configuration loaded")
+
+    def _sayConfigured(self, key, first_name=None):
+        entry = self.speechConfig.get(key)
+
+        if entry is None:
+            self.logger.warning(
+                "Speech configuration unavailable: %s" % key
+            )
+            return
+
+        text = entry["text"]
+
+        if first_name is not None:
+            name = first_name.replace("^", "").replace(chr(92), "")
+            text = text.replace("{first_name}", name)
+
+        gesture = entry.get("gesture")
+        movement = entry.get("movement", "disabled")
+
+        # Python 2 compatibility
+        if text_type is not str:
+            text = text.encode("utf-8")
+
+            if gesture:
+                gesture = gesture.encode("utf-8")
+
+            if isinstance(movement, text_type):
+                movement = movement.encode("utf-8")
+
+        self.logger.info("Executing speech event: %s" % key)
+
+        try:
+            if self.animatedSpeech is not None:
+
+                if gesture:
+                    sentence = "^start(%s) %s ^wait(%s)" % (
+                        gesture, text, gesture
+                    )
+                else:
+                    sentence = text
+
+                self.logger.info("Using ALAnimatedSpeech")
+
+                self.animatedSpeech.say(
+                    sentence,
+                    {"speakingMovementMode": movement}
+                )
+
+                self.logger.info("Animated speech completed")
+                return
+
+        except Exception as e:
+            self.logger.warning(
+                "Animated speech failed: %s" % e
+            )
+
+        # Plain text-to-speech fallback
+        if self.tts is not None:
+            try:
+                self.logger.info("Using ALTextToSpeech")
+                self.tts.say(text)
+                self.logger.info("Text-to-speech completed")
+
+            except Exception as e:
+                self.logger.error(
+                    "Text-to-speech failed: %s" % e
+                )
+
+        else:
+            self.logger.error("No speech service available")
+
+    def onInput_onStart(self):
+        self.logger.warning("UC03 STARTED - UPDATED VERSION")
+
+        if self.isRunning:
+            self.logger.warning("Behavior already running")
+            return
+
+        self.isRunning = True
+        self.speechConfig = {}
+
+        try:
+            self.logger.info("DEBUG 1: Initializing TTS")
+
+            self.tts = self.session().service(
+                "ALTextToSpeech"
+            )
+
+            self.tts.setVolume(1.0)
+
+            self.logger.info("DEBUG 2: Loading configuration")
+
+            self._loadSpeechConfig()
+
+            self.animatedSpeech = None
+
+            try:
+                self.animatedSpeech = self.session().service(
+                    "ALAnimatedSpeech"
+                )
+
+                self.logger.info(
+                    "Animated speech initialized"
+                )
+
+            except Exception as e:
+                self.logger.warning(
+                    "ALAnimatedSpeech unavailable: %s" % e
+                )
+
+            # Virtual Pepper
+            if self.SIMULATION_MODE:
+                self.logger.info("Simulation mode enabled")
+                self._sayConfigured("startup")
+                return
+
+            # Physical Pepper
+            self.logger.info("DEBUG 3: Initializing tablet")
+
+            self.tabletService = self.session().service(
+                "ALTabletService"
+            )
+
+            # Startup speech
+            self._sayConfigured("startup")
+
+            url = self.SERVER_URL.rstrip("/") + "/join"
+
+            self.logger.info("DEBUG 4: Loading " + url)
+
+            if not self.tabletService.loadUrl(url):
+                self._sayConfigured("error_page")
+                self._finish(False)
+                return
+
+            if not self.tabletService.showWebview():
+                self._sayConfigured("error_page")
+                self._finish(False)
+                return
+
+            self.logger.info("DEBUG 5: Webview displayed")
+
+            # Keep the signal reference for the behavior lifetime
+            self.eventSignal = self.tabletService.onJSEvent
+
+            self.eventConnection = self.eventSignal.connect(
+                self.onTabletEvent
+            )
+
+            self.logger.warning(
+                "EVENT CONNECTION ID: %s" % self.eventConnection
+            )
+
+            # Optional JavaScript communication test
+            if self.TEST_TABLET_EVENTS:
+                self.logger.warning(
+                    "Waiting for webpage to initialize"
+                )
+
+                time.sleep(3)
+
+                if not self.isRunning:
+                    return
+
+                try:
+                    self.tabletService.executeJS(
+                        "setTimeout(function() {"
+                        "ALTabletBinding.raiseEvent('__uc03_test__');"
+                        "}, 1000);"
+                    )
+
+                    self.logger.warning(
+                        "TEST EVENT REQUESTED"
+                    )
+
+                except Exception as e:
+                    self.logger.error(
+                        "JavaScript test failed: %s" % e
+                    )
+
+            self.logger.warning(
+                "UC03 READY - WAITING FOR TABLET EVENTS"
+            )
+
+        except Exception as e:
+            self.logger.error(
+                "Could not start customer check-in: %s" % e
+            )
+
+            self.logger.error(traceback.format_exc())
+
+            try:
+                self._sayConfigured("error_unavailable")
+            finally:
+                self._finish(False)
+
+    def onTabletEvent(self, event):
+
+        # Log every incoming tablet event
+        self.logger.warning("RAW EVENT: %r" % event)
+
+        self.logger.warning(
+            "Running state: %s" % self.isRunning
+        )
+
+        if not self.isRunning:
+            return
+
+        try:
+            if not isinstance(event, text_type):
+                if isinstance(event, bytes):
+                    event = event.decode("utf-8", "replace")
+                else:
+                    event = text_type(event)
+
+            event = event.strip()
+
+            # Optional communication test
+            if event == "__uc03_test__":
+                self.logger.warning(
+                    "TABLET COMMUNICATION TEST SUCCESSFUL"
+                )
+
+                self._sayConfigured("player_new")
+                return
+
+            key, separator, name = event.partition("|")
+
+            # FIX: NAOqi 2.5 logger requires a byte string.
+            # Keep the customer name in Unicode.
+            if text_type is not str:
+                key = key.encode("utf-8")
+
+            self.logger.info("Event key: %s" % key)
+
+            if key in ("player_new", "next_player") and not separator:
+
+                self._sayConfigured(key)
+
+            elif key in (
+                "player_returned", "player_registered"
+            ) and separator:
+
+                self._sayConfigured(key, name)
+
+            elif key == "checkin_finished" and not separator:
+
+                try:
+                    self._sayConfigured(key)
+                finally:
+                    self._finish(True)
+
+            else:
+                self.logger.warning(
+                    "Unknown tablet event"
+                )
+
+        except Exception as e:
+            self.logger.error(
+                "Tablet callback failed: %s" % e
+            )
+
+            self.logger.error(traceback.format_exc())
+
+    def onInput_onStop(self):
+        self.logger.warning("UC03 STOP REQUESTED")
+
+        self._finish(False)]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Link inputowner="0" indexofinput="4" outputowner="2" indexofoutput="3" /><Link inputowner="0" indexofinput="4" outputowner="2" indexofoutput="4" /><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
